@@ -8,8 +8,12 @@ import { CATEGORY_VISUALS } from "@/lib/categoryAssets";
 
 const mockAuthState = {
   session: null,
+  user: null,
   me: null,
   loading: false,
+  profileLoading: false,
+  profileStatus: "idle",
+  profileError: null,
   authError: null,
   isAuthenticated: false,
   isModerator: false,
@@ -33,6 +37,9 @@ describe("RoadWatch RW-05 Frontend Core", () => {
       isModerator: false,
       isAdmin: false,
       loading: false,
+      profileLoading: false,
+      profileStatus: "idle",
+      profileError: null,
       authError: null,
     });
   });

@@ -70,7 +70,17 @@ export function ProtectedRouteGuard({
   requireModerator?: boolean;
   requireAdmin?: boolean;
 }) {
-  const { loading, isAuthenticated, isModerator, isAdmin, authError } = useAuth();
+  const {
+    loading,
+    profileLoading,
+    profileStatus,
+    profileError,
+    isAuthenticated,
+    isModerator,
+    isAdmin,
+    authError,
+    refreshMe,
+  } = useAuth();
 
   if (loading) {
     return (
@@ -112,6 +122,33 @@ export function ProtectedRouteGuard({
             </Link>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if ((requireAdmin || requireModerator) && profileLoading) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-10">
+        <LoadingSkeleton rows={3} />
+      </div>
+    );
+  }
+
+  if (
+    (requireAdmin || requireModerator) &&
+    (profileStatus === "network_error" ||
+      profileStatus === "missing_profile" ||
+      profileStatus === "error")
+  ) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-12">
+        <ErrorBanner
+          message={
+            profileError ??
+            "Unable to verify your permissions because the RoadWatch backend is unavailable."
+          }
+          onRetry={() => void refreshMe()}
+        />
       </div>
     );
   }

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@roadwatch/shared": "*",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "firebase": "^13.4.0",
     "lucide-react": "^1.84.0",

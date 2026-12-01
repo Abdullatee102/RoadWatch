@@ -313,4 +313,53 @@ describe("RW-04V Hardening & Edge-Case Verification", () => {
     expect(res.status).toBe(200);
     expect(res.body.data.assignedRole).toBe("super_administrator");
   });
+
+  it("returns 503 DATABASE_UNAVAILABLE when database hostname fails to resolve (ENOTFOUND)", async () => {
+    const failingDb: DbClient = {
+      async query() {
+        const err = new Error("getaddrinfo ENOTFOUND db.example.supabase.co") as Error & {
+          code?: string;
+        };
+        err.code = "ENOTFOUND";
+        throw err;
+      },
+    };
+    const app = createApp({
+      db: failingDb,
+      withTransaction: async (fn) => fn(failingDb),
+      verifyToken,
+      rbacStore: mockRbacStore,
+      storage: mockStorage,
+    });
+
+    const res = await request(app).get("/api/v1/categories");
+    expect(res.status).toBe(503);
+    expect(res.body.error.code).toBe("DATABASE_UNAVAILABLE");
+  });
+
+  it("returns 403 PROFILE_NOT_FOUND on /api/v1/me when user profile is absent", async () => {
+    const mockDb: DbClient = {
+      async query() {
+        return { rows: [], rowCount: 0 } as never;
+      },
+    };
+    const app = createApp({
+      db: mockDb,
+      withTransaction: async (fn) => fn(mockDb),
+      verifyToken,
+      rbacStore: {
+        async getUserAccess() {
+          return null;
+        },
+      },
+      storage: mockStorage,
+    });
+
+    const missingUserToken = await signJwt("99999999-9999-4999-8999-999999999999");
+    const res = await request(app)
+      .get("/api/v1/me")
+      .set("Authorization", `Bearer ${missingUserToken}`);
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe("PROFILE_NOT_FOUND");
+  });
 });

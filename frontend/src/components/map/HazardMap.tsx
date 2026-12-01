@@ -40,11 +40,17 @@ export function HazardMap({
 }: HazardMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
+  const lastStyleRef = useRef<string | null>(null);
   const markersRef = useRef<mapboxgl.Marker[]>([]);
   const pickerMarkerRef = useRef<mapboxgl.Marker | null>(null);
   const { resolvedTheme } = useTheme();
   const [mapError, setMapError] = useState<string | null>(null);
   const [gpsNotice, setGpsNotice] = useState<string | null>(null);
+
+  const styleUrl =
+    resolvedTheme === "dark"
+      ? "mapbox://styles/mapbox/dark-v11"
+      : "mapbox://styles/mapbox/streets-v12";
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -55,12 +61,11 @@ export function HazardMap({
         ? [pickerLocation.longitude, pickerLocation.latitude]
         : OGBOMOSO_CENTER;
 
+      lastStyleRef.current = styleUrl;
+
       const map = new mapboxgl.Map({
         container: containerRef.current,
-        style:
-          resolvedTheme === "dark"
-            ? "mapbox://styles/mapbox/dark-v11"
-            : "mapbox://styles/mapbox/streets-v12",
+        style: styleUrl,
         center: initialCenter,
         zoom: 13,
       });
@@ -89,12 +94,17 @@ export function HazardMap({
       mapRef.current = map;
 
       return () => {
+        mapRef.current = null;
+        lastStyleRef.current = null;
         markersRef.current.forEach((m) => m.remove());
         markersRef.current = [];
         pickerMarkerRef.current?.remove();
         pickerMarkerRef.current = null;
-        map.remove();
-        mapRef.current = null;
+        try {
+          map.remove();
+        } catch {
+          // Ignore Mapbox teardown race during React StrictMode double-unmount
+        }
       };
     } catch {
       setMapError("Interactive map is unavailable in this browser.");
@@ -104,13 +114,21 @@ export function HazardMap({
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
-    map.setStyle(
-      resolvedTheme === "dark"
-        ? "mapbox://styles/mapbox/dark-v11"
-        : "mapbox://styles/mapbox/streets-v12"
-    );
-  }, [resolvedTheme]);
+    if (!map || lastStyleRef.current === styleUrl) return;
+    lastStyleRef.current = styleUrl;
+    const applyStyle = () => {
+      try {
+        map.setStyle(styleUrl);
+      } catch {
+        // Ignore if map was unmounted before style change
+      }
+    };
+    if (map.isStyleLoaded()) {
+      applyStyle();
+    } else {
+      map.once("load", applyStyle);
+    }
+  }, [styleUrl]);
 
   useEffect(() => {
     const map = mapRef.current;

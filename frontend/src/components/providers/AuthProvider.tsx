@@ -9,16 +9,30 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Session } from "@supabase/supabase-js";
+import type { Session, User } from "@supabase/supabase-js";
 import type { UserRole } from "@roadwatch/shared";
 import { apiRequest, ApiClientError } from "@/lib/apiClient";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import type { MeResponse } from "@/types/api";
 
+export type ProfileStatus =
+  | "idle"
+  | "loading"
+  | "loaded"
+  | "missing_profile"
+  | "inactive"
+  | "unauthorized"
+  | "network_error"
+  | "error";
+
 interface AuthContextValue {
   session: Session | null;
+  user: User | null;
   me: MeResponse | null;
   loading: boolean;
+  profileLoading: boolean;
+  profileStatus: ProfileStatus;
+  profileError: string | null;
   authError: string | null;
   isAuthenticated: boolean;
   isModerator: boolean;
@@ -35,20 +49,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [me, setMe] = useState<MeResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileStatus, setProfileStatus] = useState<ProfileStatus>("idle");
+  const [profileError, setProfileError] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
 
   const loadMe = useCallback(async () => {
+    setProfileLoading(true);
+    setProfileStatus("loading");
+    setProfileError(null);
+    setAuthError(null);
     try {
       const { data } = await apiRequest<MeResponse>("/me", { requireAuth: true });
       setMe(data);
-      setAuthError(null);
+      setProfileStatus("loaded");
     } catch (err) {
-      if (err instanceof ApiClientError && err.code === "ACCOUNT_INACTIVE") {
-        setAuthError(err.message);
-      } else if (err instanceof ApiClientError && err.status === 401) {
-        setMe(null);
-      }
       setMe(null);
+      if (err instanceof ApiClientError) {
+        if (err.code === "ACCOUNT_INACTIVE") {
+          setProfileStatus("inactive");
+          setAuthError(err.message);
+          setProfileError(err.message);
+        } else if (err.code === "PROFILE_NOT_FOUND") {
+          setProfileStatus("missing_profile");
+          setProfileError("Your user profile has not been provisioned in the database yet.");
+        } else if (err.status === 401) {
+          setProfileStatus("unauthorized");
+          setProfileError(err.message);
+        } else if (err.status === 0 || err.status === 503) {
+          setProfileStatus("network_error");
+          setProfileError(err.message);
+        } else {
+          setProfileStatus("error");
+          setProfileError(err.message);
+        }
+      } else {
+        setProfileStatus("network_error");
+        setProfileError("Unable to reach the RoadWatch backend.");
+      }
+    } finally {
+      setProfileLoading(false);
     }
   }, []);
 
@@ -61,10 +101,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(async ({ data }) => {
         if (!mounted) return;
         setSession(data.session);
+        setLoading(false);
         if (data.session) {
           await loadMe();
         }
-        if (mounted) setLoading(false);
       })
       .catch(() => {
         if (mounted) setLoading(false);
@@ -75,13 +115,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
       if (!mounted) return;
       setSession(nextSession);
+      setLoading(false);
       if (nextSession) {
         await loadMe();
       } else {
         setMe(null);
+        setProfileStatus("idle");
+        setProfileError(null);
         setAuthError(null);
       }
-      setLoading(false);
     });
 
     return () => {
@@ -95,6 +137,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
     setSession(null);
     setMe(null);
+    setProfileStatus("idle");
+    setProfileError(null);
     setAuthError(null);
   }, []);
 
@@ -104,10 +148,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(
     () => ({
       session,
+      user: session?.user ?? null,
       me,
       loading,
+      profileLoading,
+      profileStatus,
+      profileError,
       authError,
-      isAuthenticated: Boolean(session && me),
+      // Supabase session determines authentication; backend profile is independent
+      isAuthenticated: Boolean(session),
       isModerator:
         roles.includes("moderator") ||
         roles.includes("administrator") ||
@@ -118,7 +167,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshMe: loadMe,
       signOut,
     }),
-    [session, me, loading, authError, roles, hasRole, loadMe, signOut]
+    [
+      session,
+      me,
+      loading,
+      profileLoading,
+      profileStatus,
+      profileError,
+      authError,
+      roles,
+      hasRole,
+      loadMe,
+      signOut,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

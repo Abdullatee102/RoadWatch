@@ -15,7 +15,7 @@ import { apiRequest } from "@/lib/apiClient";
 import type { MyReportItem, PointsResponse } from "@/types/api";
 
 function DashboardContent() {
-  const { me, refreshMe } = useAuth();
+  const { me, user, refreshMe, profileError } = useAuth();
   const [reports, setReports] = useState<MyReportItem[]>([]);
   const [points, setPoints] = useState<PointsResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -86,10 +86,15 @@ function DashboardContent() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      {profileError && (
+        <div className="mb-6">
+          <ErrorBanner message={profileError} onRetry={() => void refreshMe()} />
+        </div>
+      )}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[var(--text-primary)]">
-            Welcome, {me?.profile.display_name}
+            Welcome, {me?.profile.display_name ?? user?.email ?? "Contributor"}
           </h1>
           <p className="text-sm text-[var(--text-secondary)]">
             Track your Ogbomoso hazard submissions, contributor points, and profile settings.

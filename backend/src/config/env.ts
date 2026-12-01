@@ -23,6 +23,10 @@ const backendEnvSchema = z.object({
   EMAIL_PROVIDER: z.string().min(1, "EMAIL_PROVIDER is required"),
   EMAIL_API_KEY: z.string().min(1, "EMAIL_API_KEY is required"),
   EMAIL_FROM: z.string().min(1, "EMAIL_FROM is required"),
+  SMTP_HOST: z.string().min(1).optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).optional(),
+  SMTP_LOGIN: z.string().min(1).optional(),
+  SMTP_KEY: z.string().min(1).optional(),
 
   CORS_ORIGIN: z.string().min(1, "CORS_ORIGIN is required"),
   SENTRY_DSN: z.string().url().optional().or(z.literal("")),

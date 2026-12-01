@@ -1,18 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
 import { AuthCard, GoogleAuthButton } from "@/components/auth/AuthCard";
-import { ErrorBanner } from "@/components/ui/StateViews";
+import { ErrorBanner, LoadingSkeleton } from "@/components/ui/StateViews";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackError = searchParams.get("error");
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(callbackError);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -30,6 +33,7 @@ export default function LoginPage() {
         return;
       }
       router.push("/dashboard");
+      router.refresh();
     } catch {
       setError("Network error while signing in. Please try again.");
       setSubmitting(false);
@@ -119,5 +123,19 @@ export default function LoginPage() {
         </p>
       </div>
     </AuthCard>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <AuthCard title="Sign in to RoadWatch" subtitle="Loading...">
+          <LoadingSkeleton rows={2} />
+        </AuthCard>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

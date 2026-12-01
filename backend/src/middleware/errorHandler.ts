@@ -39,6 +39,28 @@ export function errorHandlerMiddleware(
 
   const pgErr = err as PgErrorLike;
   if (pgErr && typeof pgErr.code === "string") {
+    if (pgErr.code === "ENOTFOUND" || pgErr.code === "ECONNREFUSED" || pgErr.code === "ETIMEDOUT") {
+      sendError(
+        res,
+        503,
+        "DATABASE_UNAVAILABLE",
+        "Database service is temporarily unreachable",
+        undefined,
+        req.requestId
+      );
+      return;
+    }
+    if (pgErr.code === "42P01") {
+      sendError(
+        res,
+        503,
+        "DATABASE_SCHEMA_MISSING",
+        "Database schema is not initialized; required tables are missing",
+        undefined,
+        req.requestId
+      );
+      return;
+    }
     if (pgErr.code === "23505") {
       sendError(
         res,
