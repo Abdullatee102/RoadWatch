@@ -1,0 +1,4 @@
+# RoadWatch Supabase CLI Configuration (RW-02 Foundation Placeholder)
+# Database schema, PostGIS extensions, and RLS policies will be implemented in RW-03.
+
+project_id = "roadwatch"

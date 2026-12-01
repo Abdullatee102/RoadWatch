@@ -1,0 +1,2 @@
+-- RoadWatch Seed Data Placeholder
+-- Initial roles, permissions, and hazard categories will be defined in RW-03.
