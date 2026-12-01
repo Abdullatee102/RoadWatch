@@ -12,14 +12,11 @@ The initial MVP pilot targets **Ogbomoso, Oyo State, Nigeria**, with an extensib
 
 ```text
 RoadWatch/
-├── apps/
-│   └── web/                # Next.js (App Router) + React + TypeScript + Tailwind CSS frontend
-├── services/
-│   └── api/                # Node.js + Express + TypeScript backend API
-├── packages/
-│   └── shared/             # Shared TypeScript types, constants, and validation helpers
-├── supabase/               # Supabase configuration, migrations (RW-03+), and seed files
-├── docs/                   # Product, brand, design, architecture, security, and setup docs
+├── frontend/               # Next.js (App Router) + React + TypeScript + Tailwind CSS
+├── backend/                # Node.js + Express + TypeScript REST API
+├── shared/                 # Shared TypeScript types, constants, and Zod validation
+├── supabase/               # Supabase configuration, PostGIS migrations, and seed data
+├── docs/                   # Architecture, brand, database/API, design, security, and test docs
 ├── .env.example            # Safe environment variable template
 ├── .gitignore
 └── package.json            # npm workspaces root
@@ -49,8 +46,8 @@ npm install
 
 Environment files are split by runtime boundary:
 
-- **Backend:** `services/api/.env`
-- **Frontend:** `apps/web/.env.local`
+- **Backend:** `backend/.env`
+- **Frontend:** `frontend/.env.local`
 - **Template:** `.env.example` (safe placeholders only)
 
 See [Development Setup](docs/development/setup.md) for detailed placement and validation rules.
@@ -66,11 +63,11 @@ See [Development Setup](docs/development/setup.md) for detailed placement and va
 
 - **Run frontend (`@roadwatch/web`):**
   ```bash
-  npm run dev:web
+  npm run dev:frontend
   ```
 - **Run backend (`@roadwatch/api`):**
   ```bash
-  npm run dev:api
+  npm run dev:backend
   ```
 
 ## Quality Checks & Builds

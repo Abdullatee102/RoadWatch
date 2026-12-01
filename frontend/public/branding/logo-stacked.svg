@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 116" width="180" height="116" fill="none" role="img" aria-label="RoadWatch Stacked Logo">
+  <!-- Centered Icon Mark (offset x=58) -->
+  <path
+    fill="#123D56"
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M70 12C70 10.3431 71.3431 9 73 9H91C101.493 9 108 15.268 108 23.5C108 31.732 101.493 38 91 38H80V52C80 53.6569 78.6569 55 77 55H73C71.3431 55 70 53.6569 70 52V12ZM80 18V29H90.5C95.1944 29 98 26.7614 98 23.5C98 20.2386 95.1944 18 90.5 18H80Z"
+  />
+  <path
+    fill="#24B6A5"
+    d="M86 40H96.5L109.5 53.2C110.4 54.1 109.75 55 108.5 55H98.5L86 40Z"
+  />
+  <circle cx="111" cy="13" r="4.5" fill="#F1B84B" />
+  <!-- Centered Wordmark -->
+  <text
+    x="90"
+    y="90"
+    text-anchor="middle"
+    font-family="'Plus Jakarta Sans', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    font-size="26"
+    font-weight="700"
+    letter-spacing="-0.02em"
+    fill="#123D56"
+  >Road<tspan fill="#24B6A5">Watch</tspan></text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="RoadWatch Icon">
+  <!-- R Monogram Stem & Bowl (Primary Navy) -->
+  <path
+    fill="#123D56"
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M12 12C12 10.3431 13.3431 9 15 9H33C43.4934 9 50 15.268 50 23.5C50 31.732 43.4934 38 33 38H22V52C22 53.6569 20.6569 55 19 55H15C13.3431 55 12 53.6569 12 52V12ZM22 18V29H32.5C37.1944 29 40 26.7614 40 23.5C40 20.2386 37.1944 18 32.5 18H22Z"
+  />
+  <!-- Forward Road Corridor Leg (Secondary Teal) -->
+  <path
+    fill="#24B6A5"
+    d="M28 40H38.5L51.5 53.2C52.4 54.1 51.75 55 50.5 55H40.5L28 40Z"
+  />
+  <!-- Hazard Awareness Beacon (Accent Amber) -->
+  <circle cx="53" cy="13" r="4.5" fill="#F1B84B" />
+</svg>

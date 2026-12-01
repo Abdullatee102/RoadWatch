@@ -1,4 +1,4 @@
-﻿# Environment variables and secrets
+# Environment variables and secrets
 # Logs
 logs
 *.log
@@ -183,3 +183,11 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# Supabase local CLI runtime artifacts
+supabase/.branches/
+supabase/snippets/
+supabase/.temp/

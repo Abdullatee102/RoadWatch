@@ -4,25 +4,29 @@
   "private": true,
   "description": "RoadWatch - Community-powered road-condition intelligence platform",
   "workspaces": [
-    "apps/*",
-    "services/*",
-    "packages/*"
+    "frontend",
+    "backend",
+    "shared"
   ],
   "engines": {
     "node": ">=22.0.0",
     "npm": ">=10.0.0"
   },
   "scripts": {
+    "dev:frontend": "npm --workspace=@roadwatch/web run dev",
+    "dev:backend": "npm --workspace=@roadwatch/api run dev",
     "dev:web": "npm --workspace=@roadwatch/web run dev",
     "dev:api": "npm --workspace=@roadwatch/api run dev",
     "build": "npm --workspace=@roadwatch/shared run build && npm --workspace=@roadwatch/api run build && npm --workspace=@roadwatch/web run build",
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm --workspace=@roadwatch/api run test && npm --workspace=@roadwatch/web run test",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\""
   },
   "devDependencies": {
     "prettier": "^3.5.3",
+    "supabase": "^3.4.0",
     "typescript": "^5.8.2"
   }
 }

@@ -1,0 +1,169 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { CheckCircle2 } from "lucide-react";
+import { AuthCard, GoogleAuthButton } from "@/components/auth/AuthCard";
+import { ErrorBanner } from "@/components/ui/StateViews";
+import { getSupabaseBrowserClient } from "@/lib/supabase";
+
+export default function RegisterPage() {
+  const [displayName, setDisplayName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [completed, setCompleted] = useState(false);
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error: signUpErr } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          data: { display_name: displayName.trim() },
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      if (signUpErr) {
+        setError(signUpErr.message);
+        setSubmitting(false);
+        return;
+      }
+      setCompleted(true);
+    } catch {
+      setError("Network error during registration. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (completed) {
+    return (
+      <AuthCard
+        title="Check your email"
+        subtitle="Confirm your email address to activate your account."
+      >
+        <div className="space-y-4 text-center">
+          <CheckCircle2 className="mx-auto h-10 w-10 text-[#198E80] dark:text-[#24B6A5]" />
+          <p className="text-sm text-[var(--text-secondary)]">
+            We sent a verification link to{" "}
+            <span className="font-semibold text-[var(--text-primary)]">{email}</span>.
+          </p>
+          <Link
+            href="/auth/login"
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#123D56] px-4 py-2.5 text-sm font-semibold text-white dark:bg-[#24B6A5] dark:text-[#06201D]"
+          >
+            Back to sign in
+          </Link>
+        </div>
+      </AuthCard>
+    );
+  }
+
+  return (
+    <AuthCard
+      title="Create your account"
+      subtitle="Join the Ogbomoso road-condition reporting network."
+    >
+      <div className="space-y-5">
+        <GoogleAuthButton label="Sign up with Google" />
+
+        <div className="relative flex items-center py-1">
+          <div className="flex-grow border-t border-[var(--border-default)]" />
+          <span className="mx-3 shrink text-xs font-medium text-[var(--text-muted)]">
+            or with email
+          </span>
+          <div className="flex-grow border-t border-[var(--border-default)]" />
+        </div>
+
+        {error ? <ErrorBanner message={error} /> : null}
+
+        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+          <div>
+            <label
+              htmlFor="reg-name"
+              className="block text-sm font-medium text-[var(--text-primary)]"
+            >
+              Display name
+            </label>
+            <input
+              id="reg-name"
+              type="text"
+              required
+              minLength={2}
+              maxLength={80}
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="reg-email"
+              className="block text-sm font-medium text-[var(--text-primary)]"
+            >
+              Email address
+            </label>
+            <input
+              id="reg-email"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="reg-password"
+              className="block text-sm font-medium text-[var(--text-primary)]"
+            >
+              Password (minimum 8 characters)
+            </label>
+            <input
+              id="reg-password"
+              type="password"
+              required
+              minLength={8}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="min-h-[44px] w-full rounded-lg bg-[#123D56] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0D2E42] disabled:opacity-60 dark:bg-[#24B6A5] dark:text-[#06201D]"
+          >
+            {submitting ? "Creating account..." : "Create account"}
+          </button>
+        </form>
+
+        <p className="text-center text-sm text-[var(--text-secondary)]">
+          Already have an account?{" "}
+          <Link
+            href="/auth/login"
+            className="font-semibold text-[#198E80] hover:underline dark:text-[#24B6A5]"
+          >
+            Sign in
+          </Link>
+        </p>
+      </div>
+    </AuthCard>
+  );
+}
