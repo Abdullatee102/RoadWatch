@@ -15,8 +15,7 @@ function createLimiter(windowMs: number, max: number, message: string) {
 }
 
 export const globalLimiter = createLimiter(
-  15 * 60 * 1000,
-  300,
+  15 * 60 * 1000, 300,
   "Too many requests from this IP, please try again later."
 );
 

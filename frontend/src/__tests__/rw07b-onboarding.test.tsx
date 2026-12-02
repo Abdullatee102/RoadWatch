@@ -190,4 +190,35 @@ describe("RW-07B Authentication UI, Username Validation & Registration Error Han
       expect(mockResend).toHaveBeenCalledTimes(1);
     });
   });
+
+  it("handles Supabase GoTrue 'Database error saving new user' without claiming success", async () => {
+    mockSignUp.mockResolvedValue({
+      data: { user: null, session: null },
+      error: { message: "Database error saving new user" },
+    });
+
+    render(<RegisterPage />);
+    fireEvent.change(screen.getByPlaceholderText("Enter your display name"), {
+      target: { value: "Opeyemi" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Choose a unique username"), {
+      target: { value: "opeyemi_03" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Enter your email address"), {
+      target: { value: "opeyemi3@example.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Create a password (8+ characters)"), {
+      target: { value: "StrongPass123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /create account/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          /unable to complete registration\. your chosen username may already be taken/i
+        )
+      ).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/check your email/i)).not.toBeInTheDocument();
+  });
 });

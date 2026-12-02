@@ -44,6 +44,13 @@ function classifySignUpError(message: string): {
       emailDeliveryFailed: false,
     };
   }
+  if (lower.includes("database error saving new user")) {
+    return {
+      userMessage:
+        "Unable to complete registration. Your chosen username may already be taken or invalid—please try another username.",
+      emailDeliveryFailed: false,
+    };
+  }
   return { userMessage: message, emailDeliveryFailed: false };
 }
 
