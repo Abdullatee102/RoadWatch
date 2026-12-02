@@ -87,6 +87,17 @@ function DashboardContent() {
     (r) => r.moderation_status === "rejected" || r.moderation_status === "disputed"
   ).length;
 
+  const meta = user?.user_metadata as Record<string, unknown> | undefined;
+  const welcomeName =
+    me?.profile.display_name ||
+    me?.profile.username ||
+    (typeof meta?.display_name === "string" && meta.display_name.trim()) ||
+    (typeof meta?.username === "string" && meta.username.trim()) ||
+    (typeof meta?.full_name === "string" && meta.full_name.trim()) ||
+    (typeof meta?.name === "string" && meta.name.trim()) ||
+    (user?.email ? user.email.split("@")[0] : undefined) ||
+    "Contributor";
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       {profileError && (
@@ -96,9 +107,7 @@ function DashboardContent() {
       )}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--text-primary)]">
-            Welcome, {me?.profile.display_name ?? user?.email ?? "Contributor"}
-          </h1>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Welcome, {welcomeName}</h1>
           <p className="text-sm text-[var(--text-secondary)]">
             Track your Ogbomoso hazard submissions, contributor points, and profile settings.
           </p>

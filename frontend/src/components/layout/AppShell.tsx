@@ -45,7 +45,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [signingOut, setSigningOut] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement | null>(null);
 
-  const accountLabel = me?.profile.display_name ?? user?.email ?? "Account";
+  const userMeta = user?.user_metadata as Record<string, unknown> | undefined;
+  const accountLabel =
+    me?.profile.display_name ||
+    me?.profile.username ||
+    (typeof userMeta?.display_name === "string" && userMeta.display_name.trim()) ||
+    (typeof userMeta?.username === "string" && userMeta.username.trim()) ||
+    (typeof userMeta?.full_name === "string" && userMeta.full_name.trim()) ||
+    (typeof userMeta?.name === "string" && userMeta.name.trim()) ||
+    (user?.email ? user.email.split("@")[0] : undefined) ||
+    "Account";
   const accountInitials = getInitials(accountLabel);
   const primaryRoleLabel = formatPrimaryRole(me?.roles);
 
