@@ -362,4 +362,37 @@ describe("RW-04V Hardening & Edge-Case Verification", () => {
     expect(res.status).toBe(403);
     expect(res.body.error.code).toBe("PROFILE_NOT_FOUND");
   });
+
+  it("rejects reserved usernames and maps duplicate username 23505 to 409 CONFLICT on PATCH /api/v1/me/profile", async () => {
+    const mockDb: DbClient = {
+      async query() {
+        const err = new Error("duplicate key") as Error & { code?: string; constraint?: string };
+        err.code = "23505";
+        err.constraint = "profiles_username_key";
+        throw err;
+      },
+    };
+    const app = createApp({
+      db: mockDb,
+      withTransaction: async (fn) => fn(mockDb),
+      verifyToken,
+      rbacStore: mockRbacStore,
+      storage: mockStorage,
+    });
+
+    const token = await signJwt(TRUSTED_USER_ID);
+    const reservedRes = await request(app)
+      .patch("/api/v1/me/profile")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ username: "Admin" });
+    expect(reservedRes.status).toBe(400);
+    expect(reservedRes.body.error.code).toBe("VALIDATION_ERROR");
+
+    const dupRes = await request(app)
+      .patch("/api/v1/me/profile")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ username: "Opeyemi_01" });
+    expect(dupRes.status).toBe(409);
+    expect(dupRes.body.error.message).toBe("This username is already taken.");
+  });
 });

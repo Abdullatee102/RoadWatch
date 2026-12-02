@@ -68,9 +68,11 @@ export default function ForgotPasswordPage() {
               id="forgot-email"
               type="email"
               required
+              autoComplete="email"
+              placeholder="Enter your email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
+              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#123D56] focus:outline-none dark:focus:border-[#24B6A5]"
             />
           </div>
           <button

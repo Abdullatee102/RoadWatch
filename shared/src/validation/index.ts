@@ -5,6 +5,7 @@ import {
   EVIDENCE_MAX_FILE_SIZE_BYTES,
   HAZARD_LIFECYCLE_STATUSES,
   HAZARD_SEVERITIES,
+  RESERVED_USERNAMES,
   USER_ROLES,
 } from "../constants/index.js";
 
@@ -63,18 +64,22 @@ export const createConfirmationSchema = z.object({
   comment: z.string().trim().max(500).optional(),
 });
 
+export const usernameSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(3, "Use 3–30 characters.")
+  .max(30, "Use 3–30 characters.")
+  .regex(/^[a-z0-9_]+$/, "Only letters, numbers, and underscores are allowed.")
+  .refine(
+    (val) => !(RESERVED_USERNAMES as readonly string[]).includes(val),
+    "This username is reserved. Please choose another."
+  );
+
 export const updateProfileSchema = z
   .object({
     displayName: z.string().trim().min(2).max(80).optional(),
-    username: z
-      .string()
-      .trim()
-      .regex(
-        /^[a-z0-9_]{3,30}$/,
-        "Username must be 3-30 lowercase alphanumeric or underscore chars"
-      )
-      .nullable()
-      .optional(),
+    username: usernameSchema.nullable().optional(),
     bio: z.string().trim().max(500).nullable().optional(),
     avatarPath: z.string().trim().max(500).nullable().optional(),
   })

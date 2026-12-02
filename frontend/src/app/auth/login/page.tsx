@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
-import { AuthCard, GoogleAuthButton } from "@/components/auth/AuthCard";
+import { AuthCard, GoogleAuthButton, PasswordInput } from "@/components/auth/AuthCard";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { ErrorBanner, LoadingSkeleton } from "@/components/ui/StateViews";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
@@ -79,9 +79,10 @@ function LoginForm() {
               type="email"
               required
               autoComplete="email"
+              placeholder="Enter your email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[#123D56] focus:outline-none dark:focus:border-[#24B6A5]"
+              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#123D56] focus:outline-none dark:focus:border-[#24B6A5]"
             />
           </div>
 
@@ -100,14 +101,13 @@ function LoginForm() {
                 Forgot password?
               </Link>
             </div>
-            <input
+            <PasswordInput
               id="login-password"
-              type="password"
               required
               autoComplete="current-password"
+              placeholder="Enter your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[#123D56] focus:outline-none dark:focus:border-[#24B6A5]"
             />
           </div>
 

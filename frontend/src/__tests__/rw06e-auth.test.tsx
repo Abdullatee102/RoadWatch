@@ -187,6 +187,9 @@ describe("RW-06E Authentication, Registration & Callback Flows", () => {
     fireEvent.change(screen.getByLabelText("Display name"), {
       target: { value: "Test User" },
     });
+    fireEvent.change(screen.getByLabelText("Username"), {
+      target: { value: "testuser_01" },
+    });
     fireEvent.change(screen.getByLabelText("Email address"), {
       target: { value: "test@example.com" },
     });
@@ -196,7 +199,9 @@ describe("RW-06E Authentication, Registration & Callback Flows", () => {
     fireEvent.click(screen.getByRole("button", { name: /create account/i }));
 
     await waitFor(() => {
-      expect(screen.getByText("Error sending confirmation email")).toBeInTheDocument();
+      expect(
+        screen.getByText(/we could not send the verification email right now/i)
+      ).toBeInTheDocument();
     });
   });
 
@@ -213,6 +218,9 @@ describe("RW-06E Authentication, Registration & Callback Flows", () => {
     );
     fireEvent.change(screen.getByLabelText("Display name"), {
       target: { value: "Test User" },
+    });
+    fireEvent.change(screen.getByLabelText("Username"), {
+      target: { value: "testuser_02" },
     });
     fireEvent.change(screen.getByLabelText("Email address"), {
       target: { value: "existing@example.com" },
@@ -245,6 +253,9 @@ describe("RW-06E Authentication, Registration & Callback Flows", () => {
     fireEvent.change(screen.getByLabelText("Display name"), {
       target: { value: "Test User" },
     });
+    fireEvent.change(screen.getByLabelText("Username"), {
+      target: { value: "testuser_03" },
+    });
     fireEvent.change(screen.getByLabelText("Email address"), {
       target: { value: "new@example.com" },
     });
@@ -272,6 +283,9 @@ describe("RW-06E Authentication, Registration & Callback Flows", () => {
     );
     fireEvent.change(screen.getByLabelText("Display name"), {
       target: { value: "Test User" },
+    });
+    fireEvent.change(screen.getByLabelText("Username"), {
+      target: { value: "testuser_04" },
     });
     fireEvent.change(screen.getByLabelText("Email address"), {
       target: { value: "verify@example.com" },

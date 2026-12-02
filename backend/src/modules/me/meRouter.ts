@@ -6,7 +6,7 @@ import {
 } from "@roadwatch/shared";
 import type { DbClient } from "../../config/db.js";
 import { validateBody, validateQuery } from "../../middleware/validate.js";
-import { badRequest, notFound } from "../../utils/errors.js";
+import { badRequest, conflict, notFound } from "../../utils/errors.js";
 import { sendSuccess } from "../../utils/response.js";
 
 export function createMeRouter(db: DbClient): Router {
@@ -64,6 +64,11 @@ export function createMeRouter(db: DbClient): Router {
       }
       sendSuccess(res, result.rows[0]);
     } catch (err) {
+      const pgErr = err as { code?: string; constraint?: string };
+      if (pgErr?.code === "23505" && pgErr.constraint === "profiles_username_key") {
+        next(conflict("This username is already taken."));
+        return;
+      }
       next(err);
     }
   });
@@ -110,6 +115,11 @@ export function createMeRouter(db: DbClient): Router {
 
       sendSuccess(res, result.rows[0]);
     } catch (err) {
+      const pgErr = err as { code?: string; constraint?: string };
+      if (pgErr?.code === "23505" && pgErr.constraint === "profiles_username_key") {
+        next(conflict("This username is already taken."));
+        return;
+      }
       next(err);
     }
   });

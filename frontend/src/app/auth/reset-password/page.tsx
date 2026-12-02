@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { AuthCard } from "@/components/auth/AuthCard";
+import { AuthCard, PasswordInput } from "@/components/auth/AuthCard";
 import { ErrorBanner } from "@/components/ui/StateViews";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 
@@ -55,14 +55,14 @@ export default function ResetPasswordPage() {
           >
             New password
           </label>
-          <input
+          <PasswordInput
             id="new-password"
-            type="password"
             required
             minLength={8}
+            autoComplete="new-password"
+            placeholder="Create a new password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
           />
         </div>
         <div>
@@ -72,14 +72,14 @@ export default function ResetPasswordPage() {
           >
             Confirm password
           </label>
-          <input
+          <PasswordInput
             id="confirm-password"
-            type="password"
             required
             minLength={8}
+            autoComplete="new-password"
+            placeholder="Re-enter your password"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
-            className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
           />
         </div>
         <button

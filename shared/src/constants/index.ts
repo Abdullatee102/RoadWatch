@@ -45,3 +45,23 @@ export const USER_ROLES = [
 export const EVIDENCE_STORAGE_BUCKET = "hazard-evidence";
 export const EVIDENCE_MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MiB
 export const EVIDENCE_ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+
+export const RESERVED_USERNAMES = [
+  "admin",
+  "administrator",
+  "super_administrator",
+  "superadmin",
+  "moderator",
+  "mod",
+  "staff",
+  "support",
+  "help",
+  "root",
+  "system",
+  "api",
+  "roadwatch",
+  "official",
+  "security",
+  "null",
+  "undefined",
+] as const;

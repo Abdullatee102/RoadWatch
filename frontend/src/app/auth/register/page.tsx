@@ -4,19 +4,59 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { CheckCircle2 } from "lucide-react";
-import { AuthCard, GoogleAuthButton } from "@/components/auth/AuthCard";
+import { usernameSchema } from "@roadwatch/shared";
+import { AuthCard, GoogleAuthButton, PasswordInput } from "@/components/auth/AuthCard";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { ErrorBanner } from "@/components/ui/StateViews";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
+
+function classifySignUpError(message: string): {
+  userMessage: string;
+  emailDeliveryFailed: boolean;
+} {
+  const lower = message.toLowerCase();
+  if (lower.includes("sending confirmation email") || lower.includes("smtp")) {
+    return {
+      userMessage:
+        "We could not send the verification email right now due to a server email configuration issue. Please try resending the verification link below or continue with Google.",
+      emailDeliveryFailed: true,
+    };
+  }
+  if (lower.includes("rate limit") || lower.includes("too many")) {
+    return {
+      userMessage: "Too many registration attempts. Please wait a few minutes and try again.",
+      emailDeliveryFailed: false,
+    };
+  }
+  if (lower.includes("invalid") && lower.includes("email")) {
+    return {
+      userMessage: "Please enter a valid email address.",
+      emailDeliveryFailed: false,
+    };
+  }
+  if (
+    lower.includes("profiles_username_key") ||
+    lower.includes("username") ||
+    lower.includes("23505")
+  ) {
+    return {
+      userMessage: "This username is already taken. Please choose another.",
+      emailDeliveryFailed: false,
+    };
+  }
+  return { userMessage: message, emailDeliveryFailed: false };
+}
 
 export default function RegisterPage() {
   const router = useRouter();
   const { isAuthenticated, loading: authLoading } = useAuth();
   const [displayName, setDisplayName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [emailDeliveryFailed, setEmailDeliveryFailed] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [resending, setResending] = useState(false);
   const [resendMessage, setResendMessage] = useState<string | null>(null);
@@ -32,6 +72,16 @@ export default function RegisterPage() {
     e.preventDefault();
     if (submitting) return;
     setError(null);
+    setEmailDeliveryFailed(false);
+    setResendMessage(null);
+    setResendError(null);
+
+    const parsedUsername = usernameSchema.safeParse(username);
+    if (!parsedUsername.success) {
+      setError(parsedUsername.error.issues[0]?.message ?? "Please enter a valid username.");
+      return;
+    }
+
     if (password.length < 8) {
       setError("Password must be at least 8 characters.");
       return;
@@ -45,12 +95,17 @@ export default function RegisterPage() {
         email: normalizedEmail,
         password,
         options: {
-          data: { display_name: displayName.trim() },
+          data: {
+            display_name: displayName.trim(),
+            username: parsedUsername.data,
+          },
           emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
       });
       if (signUpErr) {
-        setError(signUpErr.message);
+        const classified = classifySignUpError(signUpErr.message);
+        setError(classified.userMessage);
+        setEmailDeliveryFailed(classified.emailDeliveryFailed);
         return;
       }
 
@@ -159,7 +214,29 @@ export default function RegisterPage() {
           <div className="flex-grow border-t border-[var(--border-default)]" />
         </div>
 
-        {error ? <ErrorBanner message={error} /> : null}
+        {error ? (
+          <div className="space-y-3">
+            <ErrorBanner message={error} />
+            {emailDeliveryFailed && email.trim() ? (
+              <div className="space-y-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] p-3 text-center">
+                {resendError ? <ErrorBanner message={resendError} /> : null}
+                {resendMessage ? (
+                  <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                    {resendMessage}
+                  </p>
+                ) : null}
+                <button
+                  type="button"
+                  disabled={resending}
+                  onClick={() => void handleResend()}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-60"
+                >
+                  {resending ? "Resending..." : "Resend verification email"}
+                </button>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <div>
@@ -175,9 +252,32 @@ export default function RegisterPage() {
               required
               minLength={2}
               maxLength={80}
+              autoComplete="name"
+              placeholder="Enter your display name"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
+              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#123D56] focus:outline-none dark:focus:border-[#24B6A5]"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="reg-username"
+              className="block text-sm font-medium text-[var(--text-primary)]"
+            >
+              Username
+            </label>
+            <input
+              id="reg-username"
+              type="text"
+              required
+              minLength={3}
+              maxLength={30}
+              autoComplete="username"
+              placeholder="Choose a unique username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value.toLowerCase())}
+              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#123D56] focus:outline-none dark:focus:border-[#24B6A5]"
             />
           </div>
 
@@ -193,9 +293,10 @@ export default function RegisterPage() {
               type="email"
               required
               autoComplete="email"
+              placeholder="Enter your email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
+              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#123D56] focus:outline-none dark:focus:border-[#24B6A5]"
             />
           </div>
 
@@ -206,15 +307,14 @@ export default function RegisterPage() {
             >
               Password (minimum 8 characters)
             </label>
-            <input
+            <PasswordInput
               id="reg-password"
-              type="password"
               required
               minLength={8}
               autoComplete="new-password"
+              placeholder="Create a password (8+ characters)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
             />
           </div>
 

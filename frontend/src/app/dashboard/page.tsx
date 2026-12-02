@@ -255,9 +255,10 @@ function DashboardContent() {
                   required
                   minLength={2}
                   maxLength={80}
+                  placeholder="Enter your display name"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm"
+                  className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm placeholder:text-[var(--text-muted)]"
                 />
               </div>
               <div>
@@ -267,10 +268,10 @@ function DashboardContent() {
                 <input
                   id="prof-username"
                   type="text"
-                  placeholder="lowercase_letters_01"
+                  placeholder="Choose a unique username"
                   value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm"
+                  onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                  className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm placeholder:text-[var(--text-muted)]"
                 />
               </div>
               <div>
