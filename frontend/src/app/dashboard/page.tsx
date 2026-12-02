@@ -98,11 +98,15 @@ function DashboardContent() {
     (user?.email ? user.email.split("@")[0] : undefined) ||
     "Contributor";
 
+  const handleRetryAll = () => {
+    void Promise.all([refreshMe(), loadActivity()]);
+  };
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       {profileError && (
         <div className="mb-6">
-          <ErrorBanner message={profileError} onRetry={() => void refreshMe()} />
+          <ErrorBanner message={profileError} onRetry={handleRetryAll} />
         </div>
       )}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -162,7 +166,9 @@ function DashboardContent() {
         </div>
       </div>
 
-      {error ? <ErrorBanner message={error} onRetry={() => void loadActivity()} /> : null}
+      {error && error !== profileError ? (
+        <ErrorBanner message={error} onRetry={handleRetryAll} />
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         {/* Reporting History */}

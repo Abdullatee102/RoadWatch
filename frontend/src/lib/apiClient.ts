@@ -35,7 +35,7 @@ export async function apiRequest<T, M = PaginationMeta>(
   path: string,
   options: RequestOptions = {}
 ): Promise<{ data: T; meta?: M }> {
-  const { method = "GET", body, signal, timeoutMs = 15000, requireAuth = false } = options;
+  const { method = "GET", body, signal, timeoutMs = 45000, requireAuth = false } = options;
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
@@ -93,7 +93,14 @@ export async function apiRequest<T, M = PaginationMeta>(
       throw err;
     }
     if (err instanceof Error && err.name === "AbortError") {
-      throw new ApiClientError(0, "TIMEOUT_OR_ABORTED", "Request timed out or was cancelled.");
+      if (signal?.aborted) {
+        throw new ApiClientError(0, "ABORTED", "Request was cancelled");
+      }
+      throw new ApiClientError(
+        0,
+        "TIMEOUT_OR_ABORTED",
+        "The server took too long to respond (it may be waking up). Please try again."
+      );
     }
     throw new ApiClientError(
       0,
