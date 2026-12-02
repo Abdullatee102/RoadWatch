@@ -93,5 +93,16 @@ See [Development Setup](docs/development/setup.md) for detailed placement and va
 
 - **RW-01:** Prototype audit & architecture assessment — _Completed_
 - **RW-02:** Repository foundation, workspace initialization & environment configuration — _Completed_
-- **RW-03:** Database design, Supabase PostGIS integration, authentication & permissions — _Next_
-- **RW-04 – RW-10:** Reporting, Mapbox discovery, verification/moderation, rewards, admin tools, notifications, testing & deployment
+- **RW-03 – RW-06:** Database design, PostGIS migrations, backend API, frontend MVP, Supabase SSR auth, and hosted DB initialization — _Completed_
+- **RW-07 – RW-10:** End-to-end browser verification, production deployment hardening, and pilot rollout — _In Progress_
+
+## Deployment
+
+- **Frontend (Vercel):** [https://road-watch-ox42.vercel.app/](https://road-watch-ox42.vercel.app/)
+  - **Vercel Root Directory:** `frontend` (build script automatically compiles `@roadwatch/shared` before `next build`).
+  - **Vercel Environment Variables:** Set all `NEXT_PUBLIC_*` keys from `.env.example` with `NEXT_PUBLIC_APP_URL=https://road-watch-ox42.vercel.app` and `NEXT_PUBLIC_API_URL=https://roadwatch-1-2prf.onrender.com/api/v1`.
+- **Backend (Render):** [https://roadwatch-1-2prf.onrender.com](https://roadwatch-1-2prf.onrender.com)
+  - **Health Check:** `/health` (`/api/v1/health`)
+  - **CORS (`CORS_ORIGIN`):** Include `https://road-watch-ox42.vercel.app` (and `http://localhost:3000` for local dev).
+- **Supabase Auth (`URL Configuration`):** Add `https://road-watch-ox42.vercel.app` and `https://road-watch-ox42.vercel.app/auth/callback` to **Redirect URLs**.
+- **Google OAuth:** Add `https://road-watch-ox42.vercel.app` to **Authorized JavaScript origins** in Google Cloud Console.

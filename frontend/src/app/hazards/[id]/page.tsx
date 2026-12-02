@@ -137,6 +137,13 @@ export default function HazardDetailPage() {
               {hazard.description}
             </p>
 
+            {hazard.lifecycle_status === "disputed" ? (
+              <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100">
+                This hazard is currently disputed and requires further moderator review. It has not
+                been confirmed as resolved.
+              </div>
+            ) : null}
+
             <div className="mt-4 flex flex-wrap gap-4 border-t border-[var(--border-default)] pt-4 text-xs text-[var(--text-muted)]">
               <span className="flex items-center gap-1.5 font-mono-tech">
                 <MapPin className="h-3.5 w-3.5" />

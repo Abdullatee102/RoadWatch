@@ -83,6 +83,9 @@ function DashboardContent() {
 
   const approvedCount = reports.filter((r) => r.moderation_status === "approved").length;
   const pendingCount = reports.filter((r) => r.moderation_status === "pending_review").length;
+  const rejectedOrDisputedCount = reports.filter(
+    (r) => r.moderation_status === "rejected" || r.moderation_status === "disputed"
+  ).length;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
@@ -119,7 +122,7 @@ function DashboardContent() {
       </div>
 
       {/* KPI Cards */}
-      <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-4">
           <p className="text-xs font-medium text-[var(--text-muted)]">Total reports</p>
           <p className="mt-1 text-2xl font-bold">{reports.length}</p>
@@ -134,6 +137,12 @@ function DashboardContent() {
           <p className="text-xs font-medium text-[var(--text-muted)]">Pending review</p>
           <p className="mt-1 text-2xl font-bold text-[#B47B12] dark:text-[#F1B84B]">
             {pendingCount}
+          </p>
+        </div>
+        <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-4">
+          <p className="text-xs font-medium text-[var(--text-muted)]">Rejected / disputed</p>
+          <p className="mt-1 text-2xl font-bold text-red-700 dark:text-red-300">
+            {rejectedOrDisputedCount}
           </p>
         </div>
         <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] p-4">

@@ -25,7 +25,19 @@ export async function middleware(request: NextRequest) {
   );
 
   // Refresh the auth session cookie if expired so SSR & client stay synchronized
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { pathname } = request.nextUrl;
+  if (user && (pathname === "/auth/login" || pathname === "/auth/register")) {
+    const redirectUrl = new URL("/dashboard", request.url);
+    const redirectResponse = NextResponse.redirect(redirectUrl);
+    supabaseResponse.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie);
+    });
+    return redirectResponse;
+  }
 
   return supabaseResponse;
 }

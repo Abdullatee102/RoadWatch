@@ -179,7 +179,11 @@ describe("RW-06E Authentication, Registration & Callback Flows", () => {
       error: { message: "Error sending confirmation email" },
     });
 
-    render(<RegisterPage />);
+    render(
+      <AuthProvider>
+        <RegisterPage />
+      </AuthProvider>
+    );
     fireEvent.change(screen.getByLabelText("Display name"), {
       target: { value: "Test User" },
     });
@@ -202,7 +206,11 @@ describe("RW-06E Authentication, Registration & Callback Flows", () => {
       error: null,
     });
 
-    render(<RegisterPage />);
+    render(
+      <AuthProvider>
+        <RegisterPage />
+      </AuthProvider>
+    );
     fireEvent.change(screen.getByLabelText("Display name"), {
       target: { value: "Test User" },
     });
@@ -229,7 +237,11 @@ describe("RW-06E Authentication, Registration & Callback Flows", () => {
       error: null,
     });
 
-    render(<RegisterPage />);
+    render(
+      <AuthProvider>
+        <RegisterPage />
+      </AuthProvider>
+    );
     fireEvent.change(screen.getByLabelText("Display name"), {
       target: { value: "Test User" },
     });
@@ -253,7 +265,11 @@ describe("RW-06E Authentication, Registration & Callback Flows", () => {
     });
     mockResend.mockResolvedValue({ error: null });
 
-    render(<RegisterPage />);
+    render(
+      <AuthProvider>
+        <RegisterPage />
+      </AuthProvider>
+    );
     fireEvent.change(screen.getByLabelText("Display name"), {
       target: { value: "Test User" },
     });
